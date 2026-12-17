@@ -28,6 +28,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.4.1</version>
+        </dependency>
+        <dependency>
             <!-- Редактор кода в задачах курсов; отдаётся с сервера по /webjars/**, без CDN. -->
             <groupId>org.webjars.npm</groupId>
             <artifactId>codemirror</artifactId>

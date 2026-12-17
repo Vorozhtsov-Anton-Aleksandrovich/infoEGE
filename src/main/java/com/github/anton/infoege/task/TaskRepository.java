@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificationExecutor<Task> {
 
+    boolean existsByEgeNumberAndStatementMd(Integer egeNumber, String statementMd);
+
     @Query("select distinct t.topic from Task t where t.topic is not null order by t.topic")
     List<String> findAllTopics();
 

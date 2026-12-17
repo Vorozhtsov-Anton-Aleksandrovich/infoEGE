@@ -44,6 +44,26 @@ class TeacherTaskControllerTest extends IntegrationTest {
     TaskFileRepository fileRepository;
 
     @Test
+    void importOnlyAfterConfirmation() throws Exception {
+        String statement = UUID.randomUUID().toString();
+        byte[] book = TaskImportTest.workbook(new String[]{"5", "Тест", statement, "001"});
+        var session = new org.springframework.mock.web.MockHttpSession();
+        var result = mvc.perform(multipart("/teacher/tasks/import")
+                        .file(new MockMultipartFile("file", "test.xlsx", null, book))
+                        .session(session).with(asTeacher()).with(csrf()))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("001"))).andReturn();
+        assertThat(taskRepository.existsByEgeNumberAndStatementMd(5, statement)).isFalse();
+        String token = (String) result.getModelAndView().getModel().get("token");
+        mvc.perform(post("/teacher/tasks/import/confirm").session(session).with(asTeacher()).with(csrf())
+                        .param("token", token)).andExpect(status().is3xxRedirection());
+        assertThat(taskRepository.existsByEgeNumberAndStatementMd(5, statement)).isTrue();
+        mvc.perform(multipart("/teacher/tasks/import")
+                        .file(new MockMultipartFile("file", "test.xlsx", null, book))
+                        .session(session).with(asTeacher()).with(csrf()))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Пропускаем строки")));
+    }
+
+    @Test
     void createTaskWithFilesAndPreviewAsStudent() throws Exception {
         String title = "Анализ файла " + UUID.randomUUID();
         mvc.perform(post("/teacher/tasks").with(asTeacher()).with(csrf())

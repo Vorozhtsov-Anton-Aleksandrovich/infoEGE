@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Преподаватель')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main>
+<main class="teacher-home">
     <h1>Кабинет преподавателя</h1>
     <p>Здравствуйте, <span sec:authentication="principal.displayName">Имя</span>.</p>
     <ul>

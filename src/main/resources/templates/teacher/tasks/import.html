@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Импорт из Excel')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <div class="page-title">
+        <h1>Импорт из Excel</h1>
+        <a th:href="@{/teacher/tasks}">В банк заданий</a>
+    </div>
+    <p><a class="button secondary" th:href="@{/teacher/tasks/import/template.xlsx}">Скачать шаблон Excel</a></p>
+    <p>Заполните лист «Задания» по образцу с листа «Пример». В строках 2–501 обязательны первые четыре поля
+        — № ЕГЭ, название, условие и ответ. Сохраните заголовки и порядок столбцов.</p>
+    <details>
+        <summary>Как указать ответы, картинки и файлы</summary>
+        <p>По умолчанию сложность 3 из 5, балл 1, ответ 1 × 1, проверка целиком.
+            Для таблицы задайте число строк и столбцов. В ответе разделяйте значения пробелами,
+            строки — переносом Alt + Enter. Вставляйте значения без формул.</p>
+        <p>Для вложений положите XLSX в корень ZIP, картинки в папку images, остальные файлы в files.
+            В столбцах «Картинки» и «Файлы» укажите имена без пути через точку с запятой.
+            Чтобы показать картинку, впишите в условие <code>![](file:graph.png)</code> и укажите
+            <code>graph.png</code> в «Картинках». После распаковки допустимо до 40 МБ.</p>
+    </details>
+    <form class="form" th:action="@{/teacher/tasks/import}" method="post" enctype="multipart/form-data">
+        <label>Книга Excel или архив с вложениями
+            <input type="file" name="file" accept=".xlsx,.zip" required>
+        </label>
+        <button type="submit">Проверить файл</button>
+    </form>
+    <p class="field-error" role="alert" th:if="${problem}" th:text="${problem}"></p>
+    <section th:if="${preview != null}">
+        <h2>Предпросмотр</h2>
+        <p>Готово к добавлению — <strong th:text="${preview.items.size()}"></strong>.
+            Дубликатов — <strong th:text="${preview.duplicates.size()}"></strong>.
+            Ошибок — <strong th:text="${preview.errors.size()}"></strong>.</p>
+        <p th:unless="${preview.duplicates.empty}">Пропускаем строки с тем же номером ЕГЭ и условием
+            <span th:text="${preview.duplicates}"></span>.</p>
+        <div th:unless="${preview.errors.empty}" role="alert">
+            <p>Ничего не сохранено. Исправьте ошибки и снова проверьте файл.</p>
+            <ul><li class="field-error" th:each="error : ${preview.errors}" th:text="${error}"></li></ul>
+        </div>
+        <form th:if="${token != null}" th:action="@{/teacher/tasks/import/confirm}" method="post">
+            <input type="hidden" name="token" th:value="${token}">
+            <button type="submit">Импортировать задания</button>
+        </form>
+        <table th:unless="${preview.items.empty}">
+            <thead><tr><th>Строка</th><th>№ ЕГЭ</th><th>Задание</th><th>Ответ</th><th>Вложения</th></tr></thead>
+            <tbody><tr th:each="item : ${preview.items}">
+                <td th:text="${item.line}"></td>
+                <td th:text="${item.form.egeNumber}"></td>
+                <td><details><summary th:text="${item.form.title}"></summary>
+                    <p th:text="${item.form.statementMd}"></p></details></td>
+                <td><pre th:text="${item.form.correctAnswer}"></pre></td>
+                <td><div th:each="attachment : ${item.files}" th:text="${attachment.name}"></div></td>
+            </tr></tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

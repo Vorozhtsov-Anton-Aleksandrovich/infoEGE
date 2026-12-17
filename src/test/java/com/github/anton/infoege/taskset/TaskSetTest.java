@@ -120,7 +120,9 @@ class TaskSetTest extends IntegrationTest {
     void copyIsIndependentTemplate() throws Exception {
         Task a = task(1);
         Task b = task(2);
-        TaskSet set = taskSetService.create(form(TaskSetType.VARIANT, 90));
+        TaskSetForm original = form(TaskSetType.VARIANT, 90);
+        original.setDifficulty(4);
+        TaskSet set = taskSetService.create(original);
         taskSetService.addTasks(set.getId(), List.of(a.getId(), b.getId()));
 
         mvc.perform(post("/teacher/sets/{id}/copy", set.getId()).with(asTeacher()).with(csrf()))
@@ -131,6 +133,7 @@ class TaskSetTest extends IntegrationTest {
         assertThat(copy.getId()).isNotEqualTo(set.getId());
         assertThat(copy.getType()).isEqualTo(TaskSetType.VARIANT);
         assertThat(copy.getTimeLimitMinutes()).isEqualTo(90);
+        assertThat(copy.getDifficulty()).isEqualTo(4);
         assertThat(order(copy)).containsExactly(a.getId(), b.getId());
 
         taskSetService.removeTask(copy.getId(), a.getId());

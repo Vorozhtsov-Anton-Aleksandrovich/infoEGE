@@ -35,6 +35,9 @@ public class TaskSet {
 
     private String description;
 
+    @Column(nullable = false)
+    private int difficulty = 3;
+
     private Integer timeLimitMinutes;
 
     @Column(nullable = false)
@@ -120,6 +123,14 @@ public class TaskSet {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public int getDifficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(int difficulty) {
+        this.difficulty = difficulty;
     }
 
     public Integer getTimeLimitMinutes() {

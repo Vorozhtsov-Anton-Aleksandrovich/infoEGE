@@ -9,6 +9,8 @@
     <title th:text="${title} + ' — ЕГЭ-тренажёр'">ЕГЭ-тренажёр</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/course.css}">
+    <link rel="stylesheet" th:href="@{/css/winter.css}" media="screen">
+    <script th:src="@{/js/winter.js}"></script>
     <!-- htmx не должен вставлять свой <style>: его запрещает CSP. -->
     <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
     <script th:src="@{/js/htmx.min.js}" defer></script>
@@ -31,6 +33,7 @@
         <a th:href="@{/courses}">Курсы</a>
     </nav>
     <div class="user-box" sec:authorize="isAuthenticated()">
+        <button type="button" class="winter-switch" data-winter aria-label="Зимняя тема"></button>
         <span sec:authentication="principal.displayName">Имя</span>
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="link-button">Выйти</button>

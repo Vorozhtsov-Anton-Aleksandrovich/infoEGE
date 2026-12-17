@@ -6,6 +6,7 @@
 <main>
     <div class="page-title">
         <h1>Банк заданий</h1>
+        <a class="button secondary" th:href="@{/teacher/tasks/import}">Импорт из Excel</a>
         <a class="button" th:href="@{/teacher/tasks/new}">Новое задание</a>
     </div>
     <div th:replace="~{fragments/messages :: flash}"></div>

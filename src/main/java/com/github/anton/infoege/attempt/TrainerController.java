@@ -64,12 +64,13 @@ public class TrainerController {
         TaskSet set = taskSetService.get(attempt.getAssignment().getTaskSet().getId());
         model.addAttribute("attempt", attempt);
         model.addAttribute("title", set.getTitle());
+        model.addAttribute("setDifficulty", set.getDifficulty());
         model.addAttribute("remainingSeconds", attempt.remainingSeconds(Instant.now()));
         boolean instant = attempt.getAssignment().getShowResultsMode().isInstant();
         model.addAttribute("instant", instant);
         model.addAttribute("allowPause", attempt.getAssignment().isAllowPause());
         model.addAttribute("tasks", trainerTasks(attemptId, instant));
-        // В варианте сложность не показываем: он имитирует экзамен, там её не видно.
+        // В варианте видна только общая сложность работы.
         model.addAttribute("showDifficulty", set.getType() != TaskSetType.VARIANT);
         return "trainer/trainer";
     }

@@ -9,6 +9,7 @@ import com.github.anton.infoege.attempt.AttemptRepository;
 import com.github.anton.infoege.attempt.AttemptService;
 import com.github.anton.infoege.attempt.ResultVisibility;
 import com.github.anton.infoege.attempt.WorkStatus;
+import com.github.anton.infoege.checking.AnswerChecker;
 import com.github.anton.infoege.task.Task;
 import com.github.anton.infoege.task.TaskService;
 import com.github.anton.infoege.web.NotFoundException;
@@ -105,18 +106,47 @@ public class ResultService {
         }
     }
 
-    /** stats — по заданиям всех сданных работ. */
-    public record StudentSummary(List<AssignmentResult> results, int closed, int points, int maxPoints,
-                                 long totalSeconds, List<NumberStat> byNumber, TaskStats stats) {
+    /** Предварительная оценка существует только в отчёте преподавателя. */
+    private record ProfileTask(AttemptAnswer answer, boolean correct, int points) {
+        static ProfileTask grade(AttemptAnswer answer) {
+            var grade = AnswerChecker.check(answer.getAnswer(), answer.getAnswerSnapshot(),
+                    answer.getScoringSnapshot(), answer.getPointsSnapshot());
+            return new ProfileTask(answer, grade.correct(), grade.points());
+        }
     }
 
-    /** Выполнено и верно по сданным работам каждого ученика: id ученика → статистика. */
+    private static List<ProfileTask> profileTasks(AssignmentResult result) {
+        if (result.isClosed()) {
+            return result.answers().stream().map(a -> new ProfileTask(a, Boolean.TRUE.equals(a.getIsCorrect()),
+                    Objects.requireNonNullElse(a.getPoints(), 0))).toList();
+        }
+        if (result.status() != WorkStatus.PAUSED) {
+            return List.of();
+        }
+        return result.answers().stream()
+                .filter(a -> a.getAnswer() != null && a.getAnswer().stream()
+                        .allMatch(row -> row.stream().noneMatch(String::isBlank)))
+                .map(ProfileTask::grade).toList();
+    }
+
+    private static TaskStats profileStats(List<ProfileTask> tasks) {
+        return new TaskStats(tasks.size(),
+                (int) tasks.stream().filter(t -> t.answer().getAnswer() != null).count(),
+                (int) tasks.stream().filter(ProfileTask::correct).count());
+    }
+
+    public record StudentSummary(List<AssignmentResult> results, int closed, int points, int maxPoints,
+                                 long totalSeconds, List<NumberStat> byNumber, TaskStats stats, int pausedTasks) {
+    }
+
+    /** Та же выборка заданий, что и в профиле ученика. */
     @Transactional
     public Map<Long, TaskStats> statsByStudent() {
         Map<Long, TaskStats> stats = new java.util.HashMap<>();
         for (AssignmentResult r : results(null, null)) {
-            if (r.isClosed()) {
-                stats.merge(r.assignment().getStudent().getId(), r.stats(), TaskStats::plus);
+            var tasks = profileTasks(r);
+            if (!tasks.isEmpty()) {
+                stats.merge(r.assignment().getStudent().getId(), profileStats(tasks), TaskStats::plus);
             }
         }
         return stats;
@@ -179,17 +209,26 @@ public class ResultService {
         int points = 0;
         int maxPoints = 0;
         long seconds = 0;
-        List<AttemptAnswer> answers = new ArrayList<>();
+        List<ProfileTask> answers = new ArrayList<>();
+        int pausedTasks = 0;
         for (AssignmentResult r : results) {
+            var included = profileTasks(r);
+            answers.addAll(included);
             if (r.isClosed()) {
                 closed++;
                 points += Objects.requireNonNullElse(r.finalScore(), 0);
                 maxPoints += r.maxScore();
                 seconds += r.totalSeconds();
-                answers.addAll(r.answers());
+            } else {
+                pausedTasks += included.size();
+                for (ProfileTask task : included) {
+                    points += task.points();
+                    maxPoints += task.answer().getPointsSnapshot();
+                    seconds += task.answer().getTimeSpentSeconds();
+                }
             }
         }
-        return new StudentSummary(results, closed, points, maxPoints, seconds, byNumber(answers), TaskStats.of(answers));
+        return new StudentSummary(results, closed, points, maxPoints, seconds, byNumber(answers), profileStats(answers), pausedTasks);
     }
 
     /**
@@ -224,19 +263,19 @@ public class ResultService {
         return results;
     }
 
-    private List<NumberStat> byNumber(List<AttemptAnswer> answers) {
+    private List<NumberStat> byNumber(List<ProfileTask> answers) {
         if (answers.isEmpty()) {
             return List.of();
         }
-        Map<Long, Task> tasks = taskService.tasksById(answers.stream().map(AttemptAnswer::getTaskId).distinct().toList());
-        Map<Integer, List<AttemptAnswer>> grouped = answers.stream()
-                .collect(Collectors.groupingBy(a -> tasks.get(a.getTaskId()).getEgeNumber(), TreeMap::new, Collectors.toList()));
+        Map<Long, Task> tasks = taskService.tasksById(answers.stream().map(t -> t.answer().getTaskId()).distinct().toList());
+        Map<Integer, List<ProfileTask>> grouped = answers.stream()
+                .collect(Collectors.groupingBy(t -> tasks.get(t.answer().getTaskId()).getEgeNumber(), TreeMap::new, Collectors.toList()));
         List<NumberStat> stats = new ArrayList<>();
         grouped.forEach((number, list) -> stats.add(new NumberStat(number, list.size(),
-                (int) list.stream().filter(a -> Boolean.TRUE.equals(a.getIsCorrect())).count(),
-                list.stream().mapToInt(a -> Objects.requireNonNullElse(a.getPoints(), 0)).sum(),
-                list.stream().mapToInt(AttemptAnswer::getPointsSnapshot).sum(),
-                list.stream().mapToLong(AttemptAnswer::getTimeSpentSeconds).sum())));
+                (int) list.stream().filter(ProfileTask::correct).count(),
+                list.stream().mapToInt(ProfileTask::points).sum(),
+                list.stream().mapToInt(t -> t.answer().getPointsSnapshot()).sum(),
+                list.stream().mapToLong(t -> t.answer().getTimeSpentSeconds()).sum())));
         return stats;
     }
 }

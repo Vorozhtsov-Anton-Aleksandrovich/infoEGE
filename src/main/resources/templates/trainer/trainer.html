@@ -8,6 +8,8 @@
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title th:text="${title}">Тренажёр</title>
     <link rel="stylesheet" th:href="@{/css/trainer.css}">
+    <link rel="stylesheet" th:href="@{/css/winter.css}" media="screen">
+    <script th:src="@{/js/winter.js}"></script>
     <script th:src="@{/js/trainer.js}" defer></script>
 </head>
 <body class="trainer"
@@ -15,7 +17,10 @@
                data-mode=${instant} ? 'instant' : 'save'">
 
 <header class="trainer-top">
-    <div class="trainer-title" th:text="${title}">Название работы</div>
+    <div>
+        <div class="trainer-title" th:text="${title}">Название работы</div>
+        <small th:text="|Сложность работы ${setDifficulty}/5|">Сложность работы 3/5</small>
+    </div>
     <nav class="task-nav" aria-label="Задания">
         <button type="button" class="task-btn" th:each="t, st : ${tasks}"
                 th:classappend="'status-' + (${instant and t.verdict != null} ? ${t.verdict} : ${t.status})

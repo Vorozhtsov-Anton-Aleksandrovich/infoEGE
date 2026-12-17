@@ -14,6 +14,16 @@
             <input type="text" th:field="*{title}" maxlength="300" required>
             <span class="field-error" th:errors="*{title}"></span>
         </label>
+        <label>Сложность работы
+            <select th:field="*{difficulty}" required>
+                <option value="1">1 — очень легко</option>
+                <option value="2">2 — легко</option>
+                <option value="3">3 — средне</option>
+                <option value="4">4 — сложно</option>
+                <option value="5">5 — очень сложно</option>
+            </select>
+            <span class="field-error" th:errors="*{difficulty}"></span>
+        </label>
         <label>Лимит времени, мин
             <input type="number" min="1" max="600" th:field="*{timeLimitMinutes}">
             <span class="field-error" th:errors="*{timeLimitMinutes}"></span>

@@ -227,6 +227,23 @@ public class TaskService {
                 .orElse(null));
     }
 
+    void storeImportedFile(Long id, String name, byte[] bytes, FileKind kind) {
+        try {
+            String key = fileStorage.store(new java.io.ByteArrayInputStream(bytes));
+            var file = new TaskFile(id, name, key, bytes.length, fileValidator.contentType(name), kind);
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override
+                        public void afterCompletion(int status) {
+                            if (status == STATUS_ROLLED_BACK) deleteStoredQuietly(file);
+                        }
+                    });
+            fileRepository.save(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private void deleteStoredQuietly(TaskFile file) {
         try {
             fileStorage.delete(file.getStorageKey());

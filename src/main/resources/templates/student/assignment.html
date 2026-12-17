@@ -15,6 +15,7 @@
         <ul>
             <li><span th:text="${set.type.name() == 'VARIANT'} ? 'Вариант' : 'Подборка'">Подборка</span>,
                 заданий: <span th:text="${set.items.size()}">0</span></li>
+            <li>Сложность работы <span th:replace="~{fragments/difficulty :: badge(${set.difficulty})}"></span></li>
             <li th:if="${set.timeLimitMinutes != null}">Время на выполнение: <span th:text="${set.timeLimitMinutes}">0</span> мин.
                 <th:block th:unless="${a.allowPause}">Таймер запускается при нажатии «Начать» и не останавливается,
                     даже если закрыть страницу.</th:block>

@@ -1,0 +1,139 @@
+.winter-brand { display: none; }
+.site-header { flex-wrap: wrap; }
+.site-header nav { flex-wrap: wrap; }
+.site-header .winter-switch {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    background: url("snowflake.svg") center / 23px no-repeat;
+    border: 1px solid #ffffff70;
+}
+.site-header .winter-switch:hover,
+.site-header .winter-switch[aria-pressed=true] { background-color: #b6ecff30; }
+
+.winter body:not(.trainer) {
+    background: #536b82;
+    color: #173551;
+    isolation: isolate;
+    min-height: 100vh;
+    display: flow-root;
+}
+.winter body:not(.trainer)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: .56;
+    background:
+        radial-gradient(circle at 21px 14px, #fff 1.6px, transparent 2px) 0 0 / 127px 103px,
+        radial-gradient(circle at 45px 62px, #fffc 1px, transparent 1.7px) 0 0 / 81px 89px,
+        radial-gradient(circle at 8px 26px, #fffd 2.4px, transparent 3px) 0 0 / 237px 179px,
+        url("winter-landscape.svg") center bottom / max(100%, 860px) auto no-repeat,
+        linear-gradient(160deg, #9fb6ca, #d6e0e8 55%, #c3d4df);
+}
+.winter .site-header, .winter .trainer-top, .winter .winter-brand {
+    background:
+        radial-gradient(circle at 17px 7px, #ffffff70 1px, transparent 1.6px) 0 0 / 74px 52px,
+        linear-gradient(115deg, #1d3046, #304a60 65%, #385663);
+    box-shadow: 0 4px 14px #13294124;
+}
+.winter .site-header { padding-block: 13px; gap: 12px 22px; }
+.winter .site-header nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.winter .brand, .winter .winter-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: white;
+}
+.winter .brand::before, .winter .winter-brand::before {
+    content: "";
+    width: 32px;
+    height: 32px;
+    background: url("snowflake.svg") center / contain no-repeat;
+}
+.winter main.narrow, .winter .panel, .winter .card, .winter .teacher-home {
+    border: 1px solid #afbfcd;
+    border-radius: 16px;
+    background: #dce5ec;
+    box-shadow: 0 8px 26px #29587e10;
+}
+.winter main.narrow {
+    margin: clamp(24px, 13vh, 142px) auto;
+    width: calc(100% - 32px);
+    padding: 28px;
+    overflow: hidden;
+    box-shadow: 0 18px 54px #16436425;
+}
+.winter .winter-brand {
+    margin: -28px -28px 24px;
+    padding: 18px 28px;
+    font-size: 19px;
+}
+.winter main.narrow input { min-width: 0; width: 100%; }
+.winter main.narrow button { margin-top: 6px; padding: 11px; }
+.winter .teacher-home {
+    max-width: 780px;
+    width: calc(100% - 32px);
+    padding: clamp(18px, 4vw, 36px);
+    margin-top: 7vh;
+}
+.winter .teacher-home ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    list-style: none;
+    padding: 0;
+    gap: 12px;
+    margin: 24px 0 0;
+}
+.winter .teacher-home li a {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px;
+    background: #c9d8e4;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #134d73;
+    text-decoration: none;
+}
+.winter .teacher-home li a::after { content: "→"; }
+.winter .teacher-home li a:hover { background: #bccfdf; }
+.winter .table, .winter body:not(.trainer) :is(input, select, textarea) { background-color: #e7edf2; }
+.winter body:not(.trainer) :is(input, select, textarea, .button, button:not([class])) { border-radius: 8px; }
+.winter body:not(.trainer) :is(.button:not(.danger-button), button:not([class])) { background: #34566e; }
+.winter body:not(.trainer) :is(.button:not(.danger-button), button:not([class])):hover { background: #0c4069; }
+.winter .table th { background: #c6d5e0; color: #20394c; }
+.winter .page-title, .winter .actions { flex-wrap: wrap; }
+
+/* Текст и навигация всегда на непрозрачной поверхности. */
+.winter body:not(.trainer) > main:not(.narrow, .teacher-home) {
+    background: #dce5ec;
+    color: #172a3c;
+    padding-block: 22px;
+    border-radius: 16px;
+    box-shadow: 0 8px 26px #162c4420;
+}
+.winter .course-page { padding-inline: clamp(14px, 3vw, 30px); }
+.winter .course-card, .winter .lesson-list a,
+.winter .course-task, .winter .course-task.task-new > .task-summary {
+    background: #e8eef3;
+    border-color: #afbfcd;
+}
+.winter main .hint, .winter .course-progress, .winter .course-description { color: #384b5c; }
+.winter main a:not(.button) { color: #084d81; }
+.winter .course-text { line-height: 1.7; }
+.winter .hl-gray { color: #475460; }
+.winter .hl-green { color: #176032; }
+.winter .hl-orange { color: #96350c; }
+.winter .hl-purple { color: #5131ac; }
+.winter .hl-blue { color: #134e9a; }
+.winter .hl-red { color: #a32025; }
+.winter .cards { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+@media (max-width: 800px) {
+    .winter .site-header { padding: 12px 16px; }
+    .winter .site-header nav { order: 3; gap: 6px 16px; font-size: 14px; }
+    .winter .user-box { flex-wrap: wrap; }
+    .winter body:not(.trainer)::before { background-position: 0 0, 0 0, 0 0, 25% bottom, center; }
+}

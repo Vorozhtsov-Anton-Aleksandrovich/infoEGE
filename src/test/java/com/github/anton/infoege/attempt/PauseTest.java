@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.within;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -125,6 +126,38 @@ class PauseTest extends AttemptTestSupport {
         assertThat(stats).isEqualTo(new ResultService.TaskStats(3, 2, 1));
         assertThat(stats.correctPercent()).isEqualTo(33);
         assertThat(resultService.studentSummary(student.getId()).stats()).isEqualTo(stats);
+    }
+
+    @Test
+    void pausedProfileIncludesOnlyCompleteSavedAnswers() throws Exception {
+        User s = student();
+        Task first = task(1, 1, 1, "1");
+        Task wrong = task(2, 1, 1, "2");
+        Task partial = task(3, 1, 2, "3 4");
+        Assignment a = assignPausable(variant(60, first, wrong, partial, task(4, 1, 1, "5")), s, null);
+        Long id = attemptService.start(a.getId(), s.getId()).getId();
+        attemptService.saveAnswer(id, s.getId(), first.getId(), List.of(List.of("1")));
+        attemptService.saveAnswer(id, s.getId(), wrong.getId(), List.of(List.of("0")));
+        attemptService.saveAnswer(id, s.getId(), partial.getId(), List.of(List.of("3", " ")));
+        attemptService.pause(id, s.getId());
+
+        var summary = resultService.studentSummary(s.getId());
+        assertThat(summary.closed()).isZero();
+        assertThat(summary.stats()).isEqualTo(new ResultService.TaskStats(2, 2, 1));
+        assertThat(summary.points()).isEqualTo(2);
+        assertThat(summary.maxPoints()).isEqualTo(4);
+        assertThat(summary.byNumber()).extracting(ResultService.NumberStat::egeNumber).containsExactly(1, 2);
+        assertThat(resultService.statsByStudent().get(s.getId())).isEqualTo(summary.stats());
+        mvc.perform(get("/teacher/students/{id}", s.getId()).with(asTeacher()))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("предварительные")));
+        assertThat(resultService.result(a.getId()).finalScore()).isNull();
+        attemptService.open(id, s.getId());
+        attemptService.saveAnswer(id, s.getId(), wrong.getId(), List.of(List.of("2")));
+        attemptService.pause(id, s.getId());
+        assertThat(resultService.studentSummary(s.getId()).stats()).isEqualTo(new ResultService.TaskStats(2, 2, 2));
+        attemptService.open(id, s.getId());
+        attemptService.finish(id, s.getId());
+        assertThat(resultService.studentSummary(s.getId()).stats()).isEqualTo(new ResultService.TaskStats(4, 3, 2));
     }
 
     private Assignment assignPausable(TaskSet set, User student, Instant deadline) {

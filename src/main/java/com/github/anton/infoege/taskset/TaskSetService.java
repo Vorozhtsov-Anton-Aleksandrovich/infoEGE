@@ -88,6 +88,7 @@ public class TaskSetService {
         copy.setTitle(title.length() > 300 ? title.substring(0, 300) : title);
         copy.setDescription(source.getDescription());
         copy.setTimeLimitMinutes(source.getTimeLimitMinutes());
+        copy.setDifficulty(source.getDifficulty());
         source.getItems().forEach(item -> copy.addTask(item.getTask()));
         return taskSetRepository.save(copy);
     }

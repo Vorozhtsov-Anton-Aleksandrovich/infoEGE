@@ -17,6 +17,11 @@ public class TaskSetForm {
 
     private String description;
 
+    @NotNull(message = "Выберите сложность")
+    @Min(value = 1, message = "Сложность от 1 до 5")
+    @Max(value = 5, message = "Сложность от 1 до 5")
+    private Integer difficulty = 3;
+
     @Min(value = 1, message = "От 1 до 600 минут")
     @Max(value = 600, message = "От 1 до 600 минут")
     private Integer timeLimitMinutes;
@@ -26,6 +31,7 @@ public class TaskSetForm {
         form.type = set.getType();
         form.title = set.getTitle();
         form.description = set.getDescription();
+        form.difficulty = set.getDifficulty();
         form.timeLimitMinutes = set.getTimeLimitMinutes();
         return form;
     }
@@ -33,6 +39,7 @@ public class TaskSetForm {
     public void applyTo(TaskSet set) {
         set.setType(type);
         set.setTitle(title.trim());
+        set.setDifficulty(difficulty);
         set.setDescription(description == null || description.isBlank() ? null : description.trim());
         set.setTimeLimitMinutes(timeLimitMinutes);
         set.normalizeOrder();
@@ -60,6 +67,14 @@ public class TaskSetForm {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Integer getDifficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(Integer difficulty) {
+        this.difficulty = difficulty;
     }
 
     public Integer getTimeLimitMinutes() {

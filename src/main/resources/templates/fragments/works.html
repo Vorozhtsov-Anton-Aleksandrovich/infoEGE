@@ -9,6 +9,7 @@
             <h3><a th:href="@{/student/assignments/{id}(id=${a.id})}" th:text="${a.taskSet.title}">Название</a></h3>
             <p class="hint">
                 заданий: <span th:text="${a.taskSet.items.size()}">0</span>
+                · сложность <span th:replace="~{fragments/difficulty :: badge(${a.taskSet.difficulty})}"></span>
                 <th:block th:if="${a.taskSet.timeLimitMinutes != null}">
                     · время: <span th:text="${a.taskSet.timeLimitMinutes}">0</span> мин
                 </th:block>

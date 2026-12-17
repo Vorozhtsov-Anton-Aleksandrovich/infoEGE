@@ -3,6 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Вход')}"></head>
 <body>
 <main class="narrow">
+    <div class="winter-brand">ЕГЭ-тренажёр</div>
     <h1>Вход</h1>
     <p class="alert alert-error" th:if="${param.error}">Неверный логин или пароль.</p>
     <p class="alert alert-error" th:if="${param.blocked}">Слишком много неудачных попыток входа. Попробуйте через 15 минут.</p>
